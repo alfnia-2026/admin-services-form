@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برنامج انطلاقة الفنية 4.9.90 — نموذج إدارة الشؤون الإدارية والخدمات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .brand strong { color: var(--primary); font-size: 1.02rem; display: block; }
+    .brand span { color: var(--muted); font-size: 0.78rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, textarea, select { font-family: inherit; font-size: 0.9rem; }
+    button.btn {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    button.btn:hover { background: #f8fafc; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.soft { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; }
+    button.danger { color: var(--err); border-color: #fecaca; background: #fef2f2; }
+    .container { max-width: 1140px; margin: 20px auto 64px; padding: 0 16px; }
+    .sheet {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 16px; padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .header-box {
+      border-bottom: 3px solid var(--primary); padding-bottom: 14px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-end;
+    }
+    .header-box h1 { margin: 0; font-size: 1.3rem; color: var(--primary); }
+    .badge {
+      background: var(--primary-light); color: var(--primary);
+      border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .progress-wrap { flex: 1; background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width .2s ease; }
+    .progress-text { font-size: 0.85rem; font-weight: 700; color: var(--primary); min-width: 95px; text-align: left; }
+    .note {
+      background: #f8fafc; border-right: 4px solid var(--primary);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; color: var(--muted); margin: 10px 0 16px;
+    }
+    h2 {
+      margin: 26px 0 10px; padding: 7px 12px; background: var(--primary-light);
+      border-right: 4px solid var(--primary); border-radius: 6px; color: var(--primary); font-size: 1.05rem;
+    }
+    h3 { margin: 16px 0 8px; color: #1e293b; font-size: 0.94rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.86rem; }
+    input[type="text"], input[type="date"], input[type="number"], textarea, select {
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; background: #fff;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .table-wrap { overflow-x: auto; margin: 8px 0 16px; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    th, td { border-bottom: 1px solid var(--line); border-left: 1px solid #e2e8f0; padding: 8px 7px; text-align: center; font-size: 0.83rem; }
+    th:last-child, td:last-child { border-left: none; }
+    th:first-child, td:first-child { text-align: right; width: 48%; padding-right: 12px; }
+    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; cursor: pointer; font-size: 0.85rem;
+    }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 10px; background: #fafbfc; font-size: 0.85rem; cursor: pointer;
+    }
+    .issue-card {
+      border: 1px solid #cbd5e1; border-right: 4px solid var(--accent);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc;
+    }
+    .issue-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; color: var(--accent); }
+    .status-box { margin-top: 16px; padding: 12px 16px; border-radius: 10px; display: none; font-size: 0.9rem; font-weight: 600; }
+    .status-box.ok { display: block; background: #dcfce7; color: var(--ok); border: 1px solid #86efac; }
+    .status-box.err { display: block; background: #fee2e2; color: var(--err); border: 1px solid #fca5a5; }
+    @media print { .topbar, .no-print { display: none !important; } .sheet { border: none; box-shadow: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <strong>برنامج انطلاقة الفنية 4.9.90 — إدارة الشؤون الإدارية والخدمات</strong>
+      <span>مربوط تلقائياً بـ Google Sheets والبريد: mariam90mohammed90@gmail.com</span>
+    </div>
+    <div class="actions">
+      <button class="btn soft" onclick="simulateFill()">تعبئة تجريبية (محاكاة)</button>
+      <button class="btn" onclick="window.print()">طباعة / PDF</button>
+      <button class="btn primary" onclick="submitForm()">إرسال النموذج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="sheet">
+      <div class="header-box">
+        <div>
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:600;">برنامج انطلاقة الفنية 4.9.90</div>
+          <h1>نموذج تقييم الوضع الراهن وفرص التطوير — إدارة الشؤون الإدارية والخدمات</h1>
+        </div>
+        <span class="badge">5 أقسام (35 بنداً) + أودو + 10 إدارات</span>
+      </div>
+      <div class="progress-row no-print">
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-text" id="progressText">0% مكتمل</div>
+      </div>
+      <div id="formContainer"></div>
+      <div id="statusBox" class="status-box"></div>
+    </div>
+  </main>
+
+  <script>
+    const APPS_URL = "https://script.google.com/macros/s/AKfycbymTYl1BXu6HDD8QVAREAm_6i2vK-cNjzfj4Crr-0ae8AXnjRDC4P7MZfxxbjWlFi_U/exec";
+    const TARGET_EMAIL = "mariam90mohammed90@gmail.com";
+    const STORAGE_KEY = "intilaqa_admin_services_v1";
+    const SCALE = ["1", "2", "3", "4", "5", "لا ينطبق", "غير متاح"];
+
+    const SECTIONS = [
+      { g: "3.1 — قسم الخدمات (المرافق، الإسكان، النقل، الصيانة الخدمية والأرشفة)", items: [
+        "1. تتوفر خطة صيانة ونظافة وتجهيز مستمرة للمرافق والمكاتب والمنشآت الخدمية.",
+        "2. توجد ضوابط واضحة لتوفير وإدارة سكن العاملين والمقيمين ووسائل النقل والضيافة.",
+        "3. يتم صرف المستلزمات والخدمات العامة وفق طلبات معتمدة ودورة مستندية مضبوطة.",
+        "4. توجد آلية فعالة للأرشفة الورقية والإلكترونية وحفظ الصادر والوارد والوثائق الإدارية.",
+        "5. توجد متابعة دورية لمستوى رضا الإدارات والموظفين عن الخدمات المقدمة ومعالجة الملاحظات.",
+        "6. تتوفر بدائل ومخزون احتياطي للمواد الخدمية الحرجة لتفادي تعطل سير العمل.",
+        "7. يتم ضبط فواتير وعقود الخدمات العامة ومطابقتها مع المالية قبل الاعتماد."
+      ]},
+      { g: "3.2 — قسم العلاقات (التنسيق المؤسسي، الوفود، المراسلات والتمثيل الخارجي)", items: [
+        "8. توجد قنوات رسمية وموحدة لإدارة المراسلات والاتصالات المؤسسية والتمثيل الخارجي.",
+        "9. يتم تنظيم استقبال الوفود والزيارات والفعاليات والاجتماعات الرسمية وفق بروتوكولات واضحة.",
+        "10. توجد قاعدة بيانات محدثة للجهات الحكومية والرقابية والبنوك والشركاء والموردين الرئيسيين.",
+        "11. تتم متابعة المعاملات الخارجية والتصاريح والتراخيص في مواعيدها دون تأخير أو غرامات.",
+        "12. توجد آلية لتوثيق محاضر التنسيق الخارجي وتعميم المخرجات على الإدارات المعنية.",
+        "13. يتم التنسيق المبكر مع المالية والمشتريات والخدمات لتغطية متطلبات العلاقات والوفود.",
+        "14. توجد معايير واضحة لحفظ السرية والهوية المؤسسية في جميع المراسلات الخارجية."
+      ]},
+      { g: "3.3 — قسم الأمن والسلامة (المخاطر المهنية، الطوارئ، الدخول والامتثال)", items: [
+        "15. توجد خطة معتمدة لتقييم المخاطر المهنية والسلامة الصناعية في المصنع والمكاتب.",
+        "16. تتوافر وتُفحص دورياً معدات الإطفاء والإسعافات الأولية ومخارج الطوارئ ولوحات الإرشاد.",
+        "17. يتم تطبيق إجراءات دخول وخروج الأفراد والمركبات والزوار والشحنات بصرامة وتوثيق.",
+        "18. تُنفذ تدريبات دورية على الإخلاء والاستجابة للحوادث وتُسجّل تقارير الحوادث والانحرافات.",
+        "19. توجد آلية فورية لرفع ومعالجة المخاطر الحرجة (بما فيها خطوط الإنتاج والمسبك) مع العمليات.",
+        "20. يلتزم العاملون والزوار بمعدات الوقاية الشخصية (PPE) وتُتابع المخالفات وفق لائحة واضحة.",
+        "21. توجد سجلات منتظمة للامتثال النظامي وتقارير السلامة المرفوعة للإدارة العليا."
+      ]},
+      { g: "3.4 — قسم شؤون الموظفين (الملفات، الحضور، العقود، الرواتب واللوائح)", items: [
+        "22. توجد ملفات وظيفية مكتملة ومحدثة (ورقية ورقمية) لجميع العاملين والمقيمين.",
+        "23. يتم ضبط الحضور والانصراف والإجازات والمأموريات والعمل الإضافي بدقة وشفافية.",
+        "24. تُحدّث بيانات العقود والدرجات والبدلات والاستقطاعات وتُسلّم للمالية في مواعيد الإقفال.",
+        "25. توجد لائحة تنظيم عمل داخلية واضحة ومعلنة توازن بين حقوق الموظف ومسؤولياته.",
+        "26. تُدار إجراءات التعيين والمباشرة والتجديد والإنهاء والتسويات وفق قانون العمل والأنظمة.",
+        "27. توجد آلية لمعالجة شكاوى واستفسارات الموظفين وتوثيق القرارات الإدارية والتأديبية.",
+        "28. تتوفر تقارير دورية عن معدلات الدوران الوظيفي والغياب والشواغر والتكلفة البشرية."
+      ]},
+      { g: "3.5 — قسم IT (البنية التحتية، الشبكات، الدعم الفني، الأمن السيبراني وأودو)", items: [
+        "29. تتوفر بنية تحتية مستقرة للشبكات والإنترنت والأجهزة والطابعات ووسائل الاتصال المؤسسي.",
+        "30. توجد آلية واضحة لاستقبال بلاغات الدعم الفني وتصنيفها ومعالجتها ضمن أوقات استجابة محددة.",
+        "31. تُطبّق سياسات النسخ الاحتياطي الدوري واستعادة البيانات وحماية الحسابات والصلاحيات.",
+        "32. توجد حماية فعالة ضد البرمجيات الخبيثة وتسرب البيانات وتُحدّث الأنظمة والبرمجيات بانتظام.",
+        "33. يتم إدارة جرد الأصول التقنية والبرمجيات والتراخيص وتسليمها وعهدتها وفق محاضر رسمية.",
+        "34. يقدّم القسم دعماً فعالاً لتهيئة بيانات وصلاحيات وتدريب المستخدمين على نظام أودو (Odoo).",
+        "35. توجد خطة استمرارية تقنية للتعامل مع انقطاع الكهرباء أو الشبكة أو تعطل الخوادم."
+      ]}
+    ];
+
+    const ODOO_QUESTIONS = [
+      { q: "1. ما مرحلة دعم وتهيئة نظام أودو في إدارة الشؤون الإدارية والخدمات حالياً؟", opts: ["لم يبدأ", "الإعداد والتدريب", "التشغيل التجريبي", "التشغيل الفعلي"] },
+      { q: "2. هل تم تجهيز صلاحيات المستخدمين والبيانات الأساسية (الموظفين، الأصول، الصلاحيات)؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { q: "3. هل تم ربط إجراءات شؤون الموظفين والخدمات والرقمنة بما يتوافق مع أودو؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { q: "4. هل تتوفر نسخ احتياطية وسياسات أمن معلومات واضحة للبيئة التشغيلية؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { q: "5. هل توجد معوقات تقنية أو تدريبية متوقعة عند التشغيل الكامل؟", opts: ["نعم", "لا", "غير واضح حالياً"] }
+    ];
+
+    const DEPTS = [
+      "الإدارة المالية — الرواتب والعهد والمطابقات واعتماد الموازنات والمدفوعات",
+      "إدارة العمليات — سلامة المواقع، ورديات التشغيل، السكن والنقل والاحتياجات الخدمية",
+      "المشتريات والإمداد — توفير المستلزمات الخدمية والأمنية والتقنية وعقود الصيانة",
+      "المخازن — استلام وصرف العهد والأصول والمواد الخدمية ومطابقة الجرد",
+      "المبيعات — المراسلات التجارية، الوفود والعملاء، وتسهيلات التواصل الخارجي",
+      "التسويق — الهوية المؤسسية، الفعاليات، والمنصات الرقمية الرسمية",
+      "الإدارة القانونية / الشؤون التنظيمية — العقود، اللوائح، التراخيص والامتثال",
+      "الإدارة العليا — تفويض الصلاحيات، اعتماد اللوائح، والقرارات الاستراتيجية",
+      "الرقابة والمراجعة الداخلية — سلامة الدورة المستندية والرقابة على الحضور والأصول",
+      "تقنية المعلومات / التحول الرقمي — التكامل البيني وأمن البيانات والدعم الفني"
+    ];
+
+    const DIRECTIONS = [
+      "توحيد اللوائح والاختصاصات والصلاحيات بين الأقسام الخمسة.",
+      "رقمنة الأرشفة والخدمات الداخلية وتقليل المعاملات الورقية.",
+      "رفع جاهزية الأمن والسلامة والامتثال للخطط الوقائية.",
+      "ضبط بيانات شؤون الموظفين والربط الدقيق مع كشوف الرواتب.",
+      "تطوير إدارة العلاقات والوفود والملفات المؤسسية.",
+      "تعزيز الأمن السيبراني والنسخ الاحتياطي واستقرار الشبكات.",
+      "استكمال جاهزية نظام أودو وتدريب المستخدمين.",
+      "قياس رضا المستفيدين ومؤشرات الأداء (KPIs) بشكل دوري."
+    ];
+
+    let issueSeq = { int: 1, shr: 1 };
+
+    function issueCard(prefix, idx, shared) {
+      return `
+        <div class="issue-card">
+          <div class="issue-head">
+            <span>${shared ? "مشكلة مشتركة" : "مشكلة داخلية"} رقم (${idx})</span>
+            ${idx > 1 ? `<button type="button" class="btn danger no-print" onclick="this.closest('.issue-card').remove();persist();">حذف</button>` : ""}
+          </div>
+          <div class="grid-2">
+            ${shared ? `<label class="field">الإدارة أو القسم المرتبط بالمشكلة<input type="text" data-key="${prefix}_dept_${idx}"></label>` : `<label class="field">القسم المعني (خدمات / علاقات / أمن / موظفين / IT)<input type="text" data-key="${prefix}_sec_${idx}"></label>`}
+            <label class="field">وصف المشكلة<input type="text" data-key="${prefix}_desc_${idx}"></label>
+            <label class="field">السبب المحتمل / الأثر على سير العمل<input type="text" data-key="${prefix}_impact_${idx}"></label>
+            <label class="field">الحل أو المقترح التطويري<input type="text" data-key="${prefix}_sol_${idx}"></label>
+            <label class="field">درجة التأثير
+              <select data-key="${prefix}_sev_${idx}">
+                <option value="">— اختر —</option>
+                <option value="منخفض">منخفض</option>
+                <option value="متوسط">متوسط</option>
+                <option value="مرتفع">مرتفع</option>
+              </select>
+            </label>
+          </div>
+        </div>`;
+    }
+
+    function addIssue(prefix, shared) {
+      const n = shared ? ++issueSeq.shr : ++issueSeq.int;
+      document.getElementById(shared ? "shrWrap" : "intWrap").insertAdjacentHTML("beforeend", issueCard(prefix, n, shared));
+      bindEvents();
+    }
+
+    function renderForm() {
+      const totalQ = SECTIONS.reduce((a, s) => a + s.items.length, 0);
+      let html = `
+        <div class="note"><strong>الهدف من النموذج:</strong> تقييم الوضع الراهن لإدارة الشؤون الإدارية والخدمات عبر أقسامها الخمسة (الخدمات، العلاقات، الأمن والسلامة، شؤون الموظفين، IT)، وتحديد المعوقات الداخلية والمشتركة وأولويات التطوير لعام 2027.</div>
+        <h2>01 — البيانات الأساسية</h2>
+        <div class="grid-2">
+          <label class="field">اسم مدير الإدارة<input type="text" data-key="managerName"></label>
+          <label class="field">الأقسام المشمولة<input type="text" data-key="subUnits" value="الخدمات، العلاقات، الأمن والسلامة، شؤون الموظفين، IT"></label>
+          <label class="field">إجمالي عدد العاملين بالإدارة<input type="number" data-key="headcount" min="0"></label>
+          <label class="field">تاريخ إعداد التقييم<input type="date" data-key="evalDate"></label>
+        </div>
+        <h2>02 — نبذة عن طبيعة العمل</h2>
+        <textarea data-key="workSummary" placeholder="وصف مختصر لأبرز المهام والخدمات المقدمة للأقسام الخمسة..."></textarea>
+        <h2>03 — تقييم الوضع الراهن للأقسام الخمسة (${totalQ} بنداً)</h2>
+        <div class="note"><strong>المقياس:</strong> 1 غير متحقق إطلاقاً — 2 ضعيف — 3 جزئي — 4 جيد — 5 كامل ومنتظم — لا ينطبق — غير متاح.</div>
+      `;
+
+      let qNum = 1;
+      SECTIONS.forEach(s => {
+        html += `<h3>${s.g}</h3><div class="table-wrap"><table><thead><tr><th>العبارة</th>${SCALE.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>`;
+        s.items.forEach(it => {
+          const n = `q_${qNum++}`;
+          html += `<tr><td>${it}</td>${SCALE.map(v => `<td><input type="radio" name="${n}" value="${v}" data-key="${n}"></td>`).join("")}</tr>`;
+        });
+        html += `</tbody></table></div>`;
+      });
+
+      html += `<h3>جاهزية الدعم التقني ونظام أودو (Odoo)</h3>`;
+      ODOO_QUESTIONS.forEach((o, i) => {
+        html += `<div style="margin-bottom:10px;padding:10px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;">
+          <strong style="font-size:0.87rem;">${o.q}</strong>
+          <div class="radio-row">${o.opts.map(op => `<label class="pill"><input type="radio" name="odoo_${i}" value="${op}" data-key="odoo_${i}"> ${op}</label>`).join("")}</div>
+        </div>`;
+      });
+      html += `<label class="field">ملاحظات فنية وتدريبية إضافية<textarea data-key="odooNotes"></textarea></label>`;
+
+      html += `<h3>ملخص أهم المشكلات والمعوقات الداخلية</h3><div id="intWrap">${issueCard("int", 1, false)}</div>
+        <button type="button" class="btn soft no-print" onclick="addIssue('int', false)">+ إضافة مشكلة داخلية أخرى</button>`;
+
+      html += `<h2>04 — التنسيق والمشكلات المشتركة مع الإدارات</h2>
+        <div class="table-wrap"><table><thead><tr><th>الإدارة أو الجهة والجوانب المرتبطة</th>${SCALE.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>
+        ${DEPTS.map((d, i) => `<tr><td>${d}</td>${SCALE.map(v => `<td><input type="radio" name="rel_${i+1}" value="${v}" data-key="rel_${i+1}"></td>`).join("")}</tr>`).join("")}
+        </tbody></table></div>
+        <h3>تسجيل أهم المشكلات المشتركة</h3><div id="shrWrap">${issueCard("shr", 1, true)}</div>
+        <button type="button" class="btn soft no-print" onclick="addIssue('shr', true)">+ إضافة مشكلة مشتركة أخرى</button>`;
+
+      html += `<h2>05 — الرؤية والأهداف التطويرية (2027)</h2>
+        <label class="field">5.1 — الرؤية المستقبلية بنهاية عام 2027<textarea data-key="vision2027"></textarea></label>
+        <h3>5.2 — التوجهات التطويرية المقترحة</h3>
+        <div class="checks">${DIRECTIONS.map((d, i) => `<label class="check-item"><input type="checkbox" data-key="dir_${i}" value="${d}"><span>${d}</span></label>`).join("")}</div>
+        <h3>5.3 — أهم ثلاثة أهداف لعام 2027</h3>
+        <div class="grid-3">
+          <label class="field">الهدف الأول<input type="text" data-key="goal1"></label>
+          <label class="field">الهدف الثاني<input type="text" data-key="goal2"></label>
+          <label class="field">الهدف الثالث<input type="text" data-key="goal3"></label>
+        </div>
+        <h2>06 — أولويات التطوير والتحسين (90 يوماً)</h2>
+        <div class="grid-3">
+          <label class="field">الأولوية الأولى<input type="text" data-key="prio1"></label>
+          <label class="field">الأولوية الثانية<input type="text" data-key="prio2"></label>
+          <label class="field">الأولوية الثالثة<input type="text" data-key="prio3"></label>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <label class="field">تحسين سريع 90 يوماً (1)<input type="text" data-key="qw1"></label>
+          <label class="field">تحسين سريع 90 يوماً (2)<input type="text" data-key="qw2"></label>
+          <label class="field">تحسين سريع 90 يوماً (3)<input type="text" data-key="qw3"></label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label class="field">الاحتياجات والدعم المطلوب من الإدارة العليا<textarea data-key="supportNeeds"></textarea></label>
+          <label class="field">المقترحات الإضافية<textarea data-key="additionalNotes"></textarea></label>
+        </div>
+        <h2>اعتماد النموذج</h2>
+        <div class="grid-3">
+          <label class="field">اسم مدير الإدارة<input type="text" data-key="signName"></label>
+          <label class="field">التاريخ<input type="date" data-key="signDate"></label>
+          <label class="field">التوقيع الإلكتروني<input type="text" data-key="signature"></label>
+        </div>`;
+
+      document.getElementById("formContainer").innerHTML = html;
+      restore(); bindEvents(); updateProgress();
+    }
+
+    function collect() {
+      const data = { checkboxes: [] };
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") { if (el.checked) data[k] = el.value; }
+        else if (el.type === "checkbox") { if (el.checked) data.checkboxes.push({ key: k, value: el.value }); }
+        else data[k] = el.value;
+      });
+      return {
+        program: "انطلاقة الفنية 4.9.90",
+        departmentKey: "admin_services",
+        departmentName: "إدارة الشؤون الإدارية والخدمات",
+        targetEmail: TARGET_EMAIL,
+        submittedAt: new Date().toISOString(),
+        data
+      };
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collect().data));
+      updateProgress();
+    }
+
+    function restore() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved) return;
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") el.checked = saved[k] === el.value;
+        else if (el.type === "checkbox") el.checked = Array.isArray(saved.checkboxes) && saved.checkboxes.some(x => x.key === k);
+        else if (saved[k] !== undefined && !el.readOnly) el.value = saved[k];
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        el.oninput = persist;
+        el.onchange = persist;
+      });
+    }
+
+    function updateProgress() {
+      const qCount = SECTIONS.reduce((a, s) => a + s.items.length, 0);
+      const total = 1 + qCount + ODOO_QUESTIONS.length + DEPTS.length;
+      let done = 0;
+      if (document.querySelector("[data-key='managerName']")?.value.trim()) done++;
+      for (let i = 1; i <= qCount; i++) if (document.querySelector(`input[name="q_${i}"]:checked`)) done++;
+      for (let i = 0; i < ODOO_QUESTIONS.length; i++) if (document.querySelector(`input[name="odoo_${i}"]:checked`)) done++;
+      for (let i = 1; i <= DEPTS.length; i++) if (document.querySelector(`input[name="rel_${i}"]:checked`)) done++;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = pct + "% مكتمل";
+    }
+
+    function simulateFill() {
+      const mgr = document.querySelector("[data-key='managerName']");
+      if (mgr) mgr.value = "تجربة — مدير الشؤون الإدارية والخدمات";
+      const dt = document.querySelector("[data-key='evalDate']");
+      if (dt) dt.value = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll("#formContainer input[type='radio']").forEach(r => {
+        if (!document.querySelector(`input[name="${r.name}"]:checked`)) {
+          const group = document.querySelectorAll(`input[name="${r.name}"]`);
+          const pick = group[Math.min(2, group.length - 1)];
+          if (pick) pick.checked = true;
+        }
+      });
+      persist();
+      showStatus("تمت التعبئة التجريبية لنموذج إدارة الشؤون الإدارية والخدمات بنجاح.", "ok");
+    }
+
+    function showStatus(msg, type) {
+      const b = document.getElementById("statusBox");
+      b.textContent = msg;
+      b.className = "status-box " + type;
+    }
+
+    async function submitForm() {
+      const payload = collect();
+      if (!payload.data.managerName?.trim()) {
+        showStatus("يرجى إدخال اسم مدير الإدارة قبل الإرسال.", "err");
+        return;
+      }
+      try {
+        showStatus("جاري الإرسال إلى Google Sheets والبريد الإلكتروني...", "ok");
+        await fetch(APPS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        showStatus("تم إرسال نموذج (إدارة الشؤون الإدارية والخدمات) بنجاح إلى Google Sheets وإشعار إلى: " + TARGET_EMAIL, "ok");
+      } catch (e) {
+        showStatus("تعذر الإرسال: " + e.message, "err");
+      }
+    }
+
+    renderForm();
+  </script>
+</body>
+</html>
